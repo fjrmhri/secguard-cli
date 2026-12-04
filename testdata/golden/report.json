@@ -1,0 +1,506 @@
+{
+  "schema_version": "1",
+  "tool_name": "secguard",
+  "tool_version": "0.1.0",
+  "target": "testdata/e2e",
+  "started_at": "2026-01-02T03:04:05Z",
+  "summary": {
+    "files_scanned": 7,
+    "files_skipped": 0,
+    "findings_by_severity": {
+      "critical": 1,
+      "high": 5,
+      "low": 2,
+      "medium": 6
+    },
+    "duration_ms": 0
+  },
+  "rules": [
+    {
+      "id": "SG-CMP-001",
+      "name": "PrivilegedContainer",
+      "title": "Privileged container",
+      "description": "A service runs with privileged: true, which gives it nearly all host capabilities.",
+      "remediation": "Remove privileged and grant only the required capabilities via cap_add.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/250.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-250"
+      ],
+      "category": "compose",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-CMP-002",
+      "name": "DockerSocketMounted",
+      "title": "Docker socket mounted",
+      "description": "A service mounts the Docker engine socket, which is equivalent to root access on the host.",
+      "remediation": "Remove the mount; if API access is required, use a socket proxy with a read-only allowlist.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/668.html",
+      "severity": "critical",
+      "cwe": [
+        "CWE-668"
+      ],
+      "category": "compose",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-CMP-003",
+      "name": "DataStorePortExposed",
+      "title": "Data-store port bound to all interfaces",
+      "description": "A database or cache port is published on every host interface instead of loopback.",
+      "remediation": "Bind to loopback, for example \"127.0.0.1:5432:5432\", or keep the service on an internal network only.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/1327.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-1327"
+      ],
+      "category": "compose",
+      "precision": "high"
+    },
+    {
+      "id": "SG-DCK-001",
+      "name": "ContainerRunsAsRoot",
+      "title": "Container runs as root",
+      "description": "The final build stage never switches to an unprivileged user, so the container process runs as root.",
+      "remediation": "RUN adduser -D -u 10001 app, followed by USER 10001.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/250.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-250"
+      ],
+      "category": "dockerfile",
+      "precision": "high"
+    },
+    {
+      "id": "SG-DCK-002",
+      "name": "SecretInEnvOrArg",
+      "title": "Secret in ENV or ARG",
+      "description": "An ENV or ARG instruction sets a credential-like variable to a literal value that stays in the image history.",
+      "remediation": "Use BuildKit secrets: RUN --mount=type=secret,id=api_token ...",
+      "help_uri": "https://cwe.mitre.org/data/definitions/798.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "dockerfile",
+      "precision": "medium"
+    },
+    {
+      "id": "SG-DCK-003",
+      "name": "UnpinnedBaseImage",
+      "title": "Unpinned base image",
+      "description": "A base image has no tag or uses the mutable latest tag, so builds are not reproducible.",
+      "remediation": "FROM alpine:3.21@sha256:<digest>",
+      "help_uri": "https://cwe.mitre.org/data/definitions/1357.html",
+      "severity": "low",
+      "cwe": [
+        "CWE-1357"
+      ],
+      "category": "dockerfile",
+      "precision": "high"
+    },
+    {
+      "id": "SG-DCK-004",
+      "name": "RemoteURLInAdd",
+      "title": "Remote URL in ADD",
+      "description": "ADD downloads a remote resource without verifying its integrity.",
+      "remediation": "ADD --checksum=sha256:<hash> <url> <dest>, or download and verify in RUN.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/494.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-494"
+      ],
+      "category": "dockerfile",
+      "precision": "high"
+    },
+    {
+      "id": "SG-DCK-005",
+      "name": "PipedRemoteScript",
+      "title": "Piped remote script execution",
+      "description": "A remote script is downloaded and piped straight into a shell without verification.",
+      "remediation": "Download to a file, verify a checksum or signature, then execute.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/494.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-494"
+      ],
+      "category": "dockerfile",
+      "precision": "medium"
+    },
+    {
+      "id": "SG-FIL-001",
+      "name": "SensitiveFileTracked",
+      "title": "Sensitive file tracked by Git",
+      "description": "A file that normally holds secrets, such as .env or a private key, is tracked by Git.",
+      "remediation": "git rm --cached <file>, add it to .gitignore, rotate the secret, and purge history if the repository was published.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/538.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-538"
+      ],
+      "category": "filesystem",
+      "precision": "high"
+    },
+    {
+      "id": "SG-FIL-002",
+      "name": "PrivateKeyPermissiveMode",
+      "title": "Private key with permissive mode",
+      "description": "A private key file is readable or writable by group or other users.",
+      "remediation": "chmod 600 <file>",
+      "help_uri": "https://cwe.mitre.org/data/definitions/732.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-732"
+      ],
+      "category": "filesystem",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-NGX-001",
+      "name": "ServerVersionDisclosure",
+      "title": "Server version disclosure",
+      "description": "nginx reveals its version in headers and error pages, which helps attackers pick exploits.",
+      "remediation": "server_tokens off; in the http block.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/200.html",
+      "severity": "low",
+      "cwe": [
+        "CWE-200"
+      ],
+      "category": "nginx",
+      "precision": "high"
+    },
+    {
+      "id": "SG-NGX-002",
+      "name": "DirectoryListingEnabled",
+      "title": "Directory listing enabled",
+      "description": "autoindex on exposes directory contents to anyone who can reach the location.",
+      "remediation": "autoindex off;",
+      "help_uri": "https://cwe.mitre.org/data/definitions/548.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-548"
+      ],
+      "category": "nginx",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-NGX-003",
+      "name": "DeprecatedTLSProtocol",
+      "title": "Deprecated TLS protocol enabled",
+      "description": "ssl_protocols enables SSLv2, SSLv3, TLSv1 or TLSv1.1, which have known cryptographic weaknesses.",
+      "remediation": "ssl_protocols TLSv1.2 TLSv1.3;",
+      "help_uri": "https://cwe.mitre.org/data/definitions/327.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-327"
+      ],
+      "category": "nginx",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-SEC-001",
+      "name": "AWSAccessKey",
+      "title": "AWS access key",
+      "description": "An AWS access key ID or secret access key is committed in plain text.",
+      "remediation": "Deactivate the key in IAM, rotate it, and use roles or environment-based credentials (AWS_PROFILE, instance or IRSA roles).",
+      "help_uri": "https://cwe.mitre.org/data/definitions/798.html",
+      "severity": "critical",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "secrets",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-SEC-002",
+      "name": "GitHubOrGitLabToken",
+      "title": "GitHub or GitLab token",
+      "description": "A GitHub or GitLab access token is committed in plain text.",
+      "remediation": "Revoke the token and read it from a secret store or GITHUB_TOKEN in CI.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/798.html",
+      "severity": "critical",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "secrets",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-SEC-003",
+      "name": "PrivateKeyMaterial",
+      "title": "Private key material",
+      "description": "A private key or a GCP service account key is committed in plain text.",
+      "remediation": "Remove the key, generate a new key pair, and mount it at runtime from a secret store.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/321.html",
+      "severity": "critical",
+      "cwe": [
+        "CWE-321"
+      ],
+      "category": "secrets",
+      "precision": "high"
+    },
+    {
+      "id": "SG-SEC-004",
+      "name": "HardcodedAPISecret",
+      "title": "Hardcoded API secret or high-entropy credential",
+      "description": "An API secret, or a high-entropy value assigned to a credential-like name, is committed in plain text.",
+      "remediation": "Move the value to an environment variable or secret manager and rotate it.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/798.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "secrets",
+      "precision": "medium"
+    },
+    {
+      "id": "SG-SEC-005",
+      "name": "DatabaseURICredentials",
+      "title": "Credentials in database connection URI",
+      "description": "A database connection URI embeds a password.",
+      "remediation": "Use postgres://app@db:5432/app and supply the password via PGPASSWORD or a secret.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/798.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "secrets",
+      "precision": "high"
+    },
+    {
+      "id": "SG-SSH-001",
+      "name": "RootLoginPermitted",
+      "title": "Root login permitted",
+      "description": "sshd allows direct root login, which removes accountability and exposes the most targeted account.",
+      "remediation": "PermitRootLogin no",
+      "help_uri": "https://cwe.mitre.org/data/definitions/250.html",
+      "severity": "high",
+      "cwe": [
+        "CWE-250"
+      ],
+      "category": "ssh",
+      "precision": "high"
+    },
+    {
+      "id": "SG-SSH-002",
+      "name": "PasswordAuthenticationEnabled",
+      "title": "Password authentication enabled",
+      "description": "sshd accepts passwords, which are exposed to guessing and credential-stuffing attacks.",
+      "remediation": "PasswordAuthentication no, with public key authentication.",
+      "help_uri": "https://cwe.mitre.org/data/definitions/309.html",
+      "severity": "medium",
+      "cwe": [
+        "CWE-309"
+      ],
+      "category": "ssh",
+      "precision": "high"
+    },
+    {
+      "id": "SG-SSH-003",
+      "name": "EmptyPasswordsPermitted",
+      "title": "Empty passwords permitted",
+      "description": "sshd accepts accounts with empty passwords, allowing login without any secret.",
+      "remediation": "PermitEmptyPasswords no",
+      "help_uri": "https://cwe.mitre.org/data/definitions/258.html",
+      "severity": "critical",
+      "cwe": [
+        "CWE-258"
+      ],
+      "category": "ssh",
+      "precision": "very-high"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "SG-DCK-001",
+      "severity": "medium",
+      "message": "Final stage never sets USER, so the container runs as root",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 1,
+        "start_column": 1,
+        "end_line": 1,
+        "end_column": 12
+      },
+      "fingerprint": "47331262542dcbeea9df7ee86822dcdc"
+    },
+    {
+      "rule_id": "SG-DCK-003",
+      "severity": "low",
+      "message": "Base image alpine is not pinned to a version or digest",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 1,
+        "start_column": 1,
+        "end_line": 1,
+        "end_column": 12
+      },
+      "fingerprint": "9523132cd488c90830de3f8676debd20"
+    },
+    {
+      "rule_id": "SG-DCK-002",
+      "severity": "high",
+      "message": "ENV DB_PASSWORD is set to a hardcoded value: Zq8****... (12 chars)",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 2,
+        "start_column": 1,
+        "end_line": 2,
+        "end_column": 29
+      },
+      "fingerprint": "22bd135ac317473e475c0535b7c2cefc"
+    },
+    {
+      "rule_id": "SG-DCK-004",
+      "severity": "medium",
+      "message": "ADD fetches a remote URL without a checksum",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 3,
+        "start_column": 1,
+        "end_line": 3,
+        "end_column": 38
+      },
+      "fingerprint": "374182610c16954f5bad39db7d63d4a3"
+    },
+    {
+      "rule_id": "SG-DCK-005",
+      "severity": "high",
+      "message": "Remote script is downloaded and piped into a shell",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 4,
+        "start_column": 1,
+        "end_line": 4,
+        "end_column": 51
+      },
+      "fingerprint": "07caf28b2ffb1cd441cf4017f9c30bcf"
+    },
+    {
+      "rule_id": "SG-SEC-005",
+      "severity": "high",
+      "message": "Password embedded in database connection URI",
+      "location": {
+        "path": "app.conf",
+        "start_line": 3,
+        "start_column": 14,
+        "end_line": 3,
+        "end_column": 53
+      },
+      "snippet": "postgres://app:****@db:5432",
+      "fingerprint": "fce5ee6738afff85c4c1b6234da18847"
+    },
+    {
+      "rule_id": "SG-CMP-001",
+      "severity": "high",
+      "message": "Service db runs as a privileged container",
+      "location": {
+        "path": "docker-compose.yml",
+        "start_line": 4,
+        "start_column": 17,
+        "end_line": 4,
+        "end_column": 21
+      },
+      "fingerprint": "7d54d01c7301517bcde76e53003de630"
+    },
+    {
+      "rule_id": "SG-CMP-003",
+      "severity": "medium",
+      "message": "Service db publishes data-store port 5432 on all interfaces",
+      "location": {
+        "path": "docker-compose.yml",
+        "start_line": 6,
+        "start_column": 9,
+        "end_line": 6,
+        "end_column": 20
+      },
+      "fingerprint": "384c9aa2d6cfd68e3ffcf62d49358236"
+    },
+    {
+      "rule_id": "SG-CMP-002",
+      "severity": "critical",
+      "message": "Service db mounts the Docker socket",
+      "location": {
+        "path": "docker-compose.yml",
+        "start_line": 8,
+        "start_column": 9,
+        "end_line": 8,
+        "end_column": 50
+      },
+      "fingerprint": "1c6c5b2b04b22915d29ef5b7c982437d"
+    },
+    {
+      "rule_id": "SG-NGX-001",
+      "severity": "low",
+      "message": "http block never sets server_tokens off; nginx defaults to disclosing its version",
+      "location": {
+        "path": "infra/nginx/nginx.conf",
+        "start_line": 2,
+        "start_column": 1,
+        "end_line": 2,
+        "end_column": 5
+      },
+      "fingerprint": "3b292aa8f0dbd8cdee930981a1743be1"
+    },
+    {
+      "rule_id": "SG-NGX-003",
+      "severity": "medium",
+      "message": "ssl_protocols enables deprecated TLSv1",
+      "location": {
+        "path": "infra/nginx/nginx.conf",
+        "start_line": 5,
+        "start_column": 5,
+        "end_line": 5,
+        "end_column": 32
+      },
+      "fingerprint": "a855fbcaaa3fdde61672f25a9eda4435"
+    },
+    {
+      "rule_id": "SG-NGX-002",
+      "severity": "medium",
+      "message": "autoindex is on, so directory contents are listed",
+      "location": {
+        "path": "infra/nginx/nginx.conf",
+        "start_line": 7,
+        "start_column": 7,
+        "end_line": 7,
+        "end_column": 19
+      },
+      "fingerprint": "c69adf88fc24e5b5262298b698d571fb"
+    },
+    {
+      "rule_id": "SG-SSH-001",
+      "severity": "high",
+      "message": "PermitRootLogin is set to yes",
+      "location": {
+        "path": "infra/ssh/sshd_config",
+        "start_line": 1,
+        "start_column": 1,
+        "end_line": 1,
+        "end_column": 20
+      },
+      "fingerprint": "d6de18c62ccb0fd3d6f2b2f4f75ad258"
+    },
+    {
+      "rule_id": "SG-SSH-002",
+      "severity": "medium",
+      "message": "PasswordAuthentication is set to yes (conditional: Match User backup)",
+      "location": {
+        "path": "infra/ssh/sshd_config",
+        "start_line": 4,
+        "start_column": 5,
+        "end_line": 4,
+        "end_column": 31
+      },
+      "fingerprint": "94979f5b6a8e47da153fccc70c1070b6"
+    }
+  ],
+  "diagnostics": [
+    {
+      "path": "broken/docker-compose.yml",
+      "level": "warning",
+      "message": "analysis failed: parse compose file: yaml: line 1: did not find expected ',' or ']'"
+    }
+  ]
+}

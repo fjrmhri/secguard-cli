@@ -1,0 +1,32 @@
+secguard 0.1.0: scanning testdata/e2e
+
+Dockerfile
+  1:1      medium    SG-DCK-001  Final stage never sets USER, so the container runs as root
+  1:1      low       SG-DCK-003  Base image alpine is not pinned to a version or digest
+  2:1      high      SG-DCK-002  ENV DB_PASSWORD is set to a hardcoded value: Zq8****... (12 chars)
+  3:1      medium    SG-DCK-004  ADD fetches a remote URL without a checksum
+  4:1      high      SG-DCK-005  Remote script is downloaded and piped into a shell
+
+app.conf
+  3:14     high      SG-SEC-005  Password embedded in database connection URI
+           > postgres://app:****@db:5432
+
+docker-compose.yml
+  4:17     high      SG-CMP-001  Service db runs as a privileged container
+  6:9      medium    SG-CMP-003  Service db publishes data-store port 5432 on all interfaces
+  8:9      critical  SG-CMP-002  Service db mounts the Docker socket
+
+infra/nginx/nginx.conf
+  2:1      low       SG-NGX-001  http block never sets server_tokens off; nginx defaults to disclosing its version
+  5:5      medium    SG-NGX-003  ssl_protocols enables deprecated TLSv1
+  7:7      medium    SG-NGX-002  autoindex is on, so directory contents are listed
+
+infra/ssh/sshd_config
+  1:1      high      SG-SSH-001  PermitRootLogin is set to yes
+  4:5      medium    SG-SSH-002  PasswordAuthentication is set to yes (conditional: Match User backup)
+
+Diagnostics (1):
+  warning: broken/docker-compose.yml: analysis failed: parse compose file: yaml: line 1: did not find expected ',' or ']'
+
+Findings: 14 (critical 1, high 5, medium 6, low 2)
+Scanned 7 files, skipped 0, in 0ms

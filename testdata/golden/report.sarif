@@ -1,0 +1,989 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "secguard",
+          "version": "0.1.0",
+          "semanticVersion": "0.1.0",
+          "informationUri": "https://github.com/fjrmhri/secguard-cli",
+          "rules": [
+            {
+              "id": "SG-CMP-001",
+              "name": "PrivilegedContainer",
+              "shortDescription": {
+                "text": "Privileged container"
+              },
+              "fullDescription": {
+                "text": "A service runs with privileged: true, which gives it nearly all host capabilities."
+              },
+              "help": {
+                "text": "Remove privileged and grant only the required capabilities via cap_add.",
+                "markdown": "Remove privileged and grant only the required capabilities via cap_add."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/250.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "compose",
+                  "CWE-250"
+                ],
+                "precision": "very-high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-CMP-002",
+              "name": "DockerSocketMounted",
+              "shortDescription": {
+                "text": "Docker socket mounted"
+              },
+              "fullDescription": {
+                "text": "A service mounts the Docker engine socket, which is equivalent to root access on the host."
+              },
+              "help": {
+                "text": "Remove the mount; if API access is required, use a socket proxy with a read-only allowlist.",
+                "markdown": "Remove the mount; if API access is required, use a socket proxy with a read-only allowlist."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/668.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "compose",
+                  "CWE-668"
+                ],
+                "precision": "very-high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SG-CMP-003",
+              "name": "DataStorePortExposed",
+              "shortDescription": {
+                "text": "Data-store port bound to all interfaces"
+              },
+              "fullDescription": {
+                "text": "A database or cache port is published on every host interface instead of loopback."
+              },
+              "help": {
+                "text": "Bind to loopback, for example \"127.0.0.1:5432:5432\", or keep the service on an internal network only.",
+                "markdown": "Bind to loopback, for example \"127.0.0.1:5432:5432\", or keep the service on an internal network only."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/1327.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "compose",
+                  "CWE-1327"
+                ],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-DCK-001",
+              "name": "ContainerRunsAsRoot",
+              "shortDescription": {
+                "text": "Container runs as root"
+              },
+              "fullDescription": {
+                "text": "The final build stage never switches to an unprivileged user, so the container process runs as root."
+              },
+              "help": {
+                "text": "RUN adduser -D -u 10001 app, followed by USER 10001.",
+                "markdown": "RUN adduser -D -u 10001 app, followed by USER 10001."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/250.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-250"
+                ],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-DCK-002",
+              "name": "SecretInEnvOrArg",
+              "shortDescription": {
+                "text": "Secret in ENV or ARG"
+              },
+              "fullDescription": {
+                "text": "An ENV or ARG instruction sets a credential-like variable to a literal value that stays in the image history."
+              },
+              "help": {
+                "text": "Use BuildKit secrets: RUN --mount=type=secret,id=api_token ...",
+                "markdown": "Use BuildKit secrets: RUN --mount=type=secret,id=api_token ..."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-798"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-DCK-003",
+              "name": "UnpinnedBaseImage",
+              "shortDescription": {
+                "text": "Unpinned base image"
+              },
+              "fullDescription": {
+                "text": "A base image has no tag or uses the mutable latest tag, so builds are not reproducible."
+              },
+              "help": {
+                "text": "FROM alpine:3.21@sha256:<digest>",
+                "markdown": "FROM alpine:3.21@sha256:&lt;digest&gt;"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/1357.html",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-1357"
+                ],
+                "precision": "high",
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "SG-DCK-004",
+              "name": "RemoteURLInAdd",
+              "shortDescription": {
+                "text": "Remote URL in ADD"
+              },
+              "fullDescription": {
+                "text": "ADD downloads a remote resource without verifying its integrity."
+              },
+              "help": {
+                "text": "ADD --checksum=sha256:<hash> <url> <dest>, or download and verify in RUN.",
+                "markdown": "ADD --checksum=sha256:&lt;hash&gt; &lt;url&gt; &lt;dest&gt;, or download and verify in RUN."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/494.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-494"
+                ],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-DCK-005",
+              "name": "PipedRemoteScript",
+              "shortDescription": {
+                "text": "Piped remote script execution"
+              },
+              "fullDescription": {
+                "text": "A remote script is downloaded and piped straight into a shell without verification."
+              },
+              "help": {
+                "text": "Download to a file, verify a checksum or signature, then execute.",
+                "markdown": "Download to a file, verify a checksum or signature, then execute."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/494.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-494"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-FIL-001",
+              "name": "SensitiveFileTracked",
+              "shortDescription": {
+                "text": "Sensitive file tracked by Git"
+              },
+              "fullDescription": {
+                "text": "A file that normally holds secrets, such as .env or a private key, is tracked by Git."
+              },
+              "help": {
+                "text": "git rm --cached <file>, add it to .gitignore, rotate the secret, and purge history if the repository was published.",
+                "markdown": "git rm --cached &lt;file&gt;, add it to .gitignore, rotate the secret, and purge history if the repository was published."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/538.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "filesystem",
+                  "CWE-538"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-FIL-002",
+              "name": "PrivateKeyPermissiveMode",
+              "shortDescription": {
+                "text": "Private key with permissive mode"
+              },
+              "fullDescription": {
+                "text": "A private key file is readable or writable by group or other users."
+              },
+              "help": {
+                "text": "chmod 600 <file>",
+                "markdown": "chmod 600 &lt;file&gt;"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/732.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "filesystem",
+                  "CWE-732"
+                ],
+                "precision": "very-high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-NGX-001",
+              "name": "ServerVersionDisclosure",
+              "shortDescription": {
+                "text": "Server version disclosure"
+              },
+              "fullDescription": {
+                "text": "nginx reveals its version in headers and error pages, which helps attackers pick exploits."
+              },
+              "help": {
+                "text": "server_tokens off; in the http block.",
+                "markdown": "server_tokens off; in the http block."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/200.html",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "nginx",
+                  "CWE-200"
+                ],
+                "precision": "high",
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "SG-NGX-002",
+              "name": "DirectoryListingEnabled",
+              "shortDescription": {
+                "text": "Directory listing enabled"
+              },
+              "fullDescription": {
+                "text": "autoindex on exposes directory contents to anyone who can reach the location."
+              },
+              "help": {
+                "text": "autoindex off;",
+                "markdown": "autoindex off;"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/548.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "nginx",
+                  "CWE-548"
+                ],
+                "precision": "very-high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-NGX-003",
+              "name": "DeprecatedTLSProtocol",
+              "shortDescription": {
+                "text": "Deprecated TLS protocol enabled"
+              },
+              "fullDescription": {
+                "text": "ssl_protocols enables SSLv2, SSLv3, TLSv1 or TLSv1.1, which have known cryptographic weaknesses."
+              },
+              "help": {
+                "text": "ssl_protocols TLSv1.2 TLSv1.3;",
+                "markdown": "ssl_protocols TLSv1.2 TLSv1.3;"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/327.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "nginx",
+                  "CWE-327"
+                ],
+                "precision": "very-high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-SEC-001",
+              "name": "AWSAccessKey",
+              "shortDescription": {
+                "text": "AWS access key"
+              },
+              "fullDescription": {
+                "text": "An AWS access key ID or secret access key is committed in plain text."
+              },
+              "help": {
+                "text": "Deactivate the key in IAM, rotate it, and use roles or environment-based credentials (AWS_PROFILE, instance or IRSA roles).",
+                "markdown": "Deactivate the key in IAM, rotate it, and use roles or environment-based credentials (AWS_PROFILE, instance or IRSA roles)."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798"
+                ],
+                "precision": "very-high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SG-SEC-002",
+              "name": "GitHubOrGitLabToken",
+              "shortDescription": {
+                "text": "GitHub or GitLab token"
+              },
+              "fullDescription": {
+                "text": "A GitHub or GitLab access token is committed in plain text."
+              },
+              "help": {
+                "text": "Revoke the token and read it from a secret store or GITHUB_TOKEN in CI.",
+                "markdown": "Revoke the token and read it from a secret store or GITHUB_TOKEN in CI."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798"
+                ],
+                "precision": "very-high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SG-SEC-003",
+              "name": "PrivateKeyMaterial",
+              "shortDescription": {
+                "text": "Private key material"
+              },
+              "fullDescription": {
+                "text": "A private key or a GCP service account key is committed in plain text."
+              },
+              "help": {
+                "text": "Remove the key, generate a new key pair, and mount it at runtime from a secret store.",
+                "markdown": "Remove the key, generate a new key pair, and mount it at runtime from a secret store."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/321.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-321"
+                ],
+                "precision": "high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SG-SEC-004",
+              "name": "HardcodedAPISecret",
+              "shortDescription": {
+                "text": "Hardcoded API secret or high-entropy credential"
+              },
+              "fullDescription": {
+                "text": "An API secret, or a high-entropy value assigned to a credential-like name, is committed in plain text."
+              },
+              "help": {
+                "text": "Move the value to an environment variable or secret manager and rotate it.",
+                "markdown": "Move the value to an environment variable or secret manager and rotate it."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-SEC-005",
+              "name": "DatabaseURICredentials",
+              "shortDescription": {
+                "text": "Credentials in database connection URI"
+              },
+              "fullDescription": {
+                "text": "A database connection URI embeds a password."
+              },
+              "help": {
+                "text": "Use postgres://app@db:5432/app and supply the password via PGPASSWORD or a secret.",
+                "markdown": "Use postgres://app@db:5432/app and supply the password via PGPASSWORD or a secret."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-SSH-001",
+              "name": "RootLoginPermitted",
+              "shortDescription": {
+                "text": "Root login permitted"
+              },
+              "fullDescription": {
+                "text": "sshd allows direct root login, which removes accountability and exposes the most targeted account."
+              },
+              "help": {
+                "text": "PermitRootLogin no",
+                "markdown": "PermitRootLogin no"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/250.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssh",
+                  "CWE-250"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-SSH-002",
+              "name": "PasswordAuthenticationEnabled",
+              "shortDescription": {
+                "text": "Password authentication enabled"
+              },
+              "fullDescription": {
+                "text": "sshd accepts passwords, which are exposed to guessing and credential-stuffing attacks."
+              },
+              "help": {
+                "text": "PasswordAuthentication no, with public key authentication.",
+                "markdown": "PasswordAuthentication no, with public key authentication."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/309.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssh",
+                  "CWE-309"
+                ],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-SSH-003",
+              "name": "EmptyPasswordsPermitted",
+              "shortDescription": {
+                "text": "Empty passwords permitted"
+              },
+              "fullDescription": {
+                "text": "sshd accepts accounts with empty passwords, allowing login without any secret."
+              },
+              "help": {
+                "text": "PermitEmptyPasswords no",
+                "markdown": "PermitEmptyPasswords no"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/258.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssh",
+                  "CWE-258"
+                ],
+                "precision": "very-high",
+                "security-severity": "9.5"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "analysis failed: parse compose file: yaml: line 1: did not find expected ',' or ']'"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "broken/docker-compose.yml",
+                      "uriBaseId": "%SRCROOT%"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "SG-DCK-001",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Final stage never sets USER, so the container runs as root"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "47331262542dcbeea9df7ee86822dcdc"
+          }
+        },
+        {
+          "ruleId": "SG-DCK-003",
+          "ruleIndex": 5,
+          "level": "note",
+          "message": {
+            "text": "Base image alpine is not pinned to a version or digest"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "9523132cd488c90830de3f8676debd20"
+          }
+        },
+        {
+          "ruleId": "SG-DCK-002",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "ENV DB_PASSWORD is set to a hardcoded value: Zq8****... (12 chars)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1,
+                  "endLine": 2,
+                  "endColumn": 29
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "22bd135ac317473e475c0535b7c2cefc"
+          }
+        },
+        {
+          "ruleId": "SG-DCK-004",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "ADD fetches a remote URL without a checksum"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 1,
+                  "endLine": 3,
+                  "endColumn": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "374182610c16954f5bad39db7d63d4a3"
+          }
+        },
+        {
+          "ruleId": "SG-DCK-005",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "Remote script is downloaded and piped into a shell"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 1,
+                  "endLine": 4,
+                  "endColumn": 51
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "07caf28b2ffb1cd441cf4017f9c30bcf"
+          }
+        },
+        {
+          "ruleId": "SG-SEC-005",
+          "ruleIndex": 17,
+          "level": "error",
+          "message": {
+            "text": "Password embedded in database connection URI"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 14,
+                  "endLine": 3,
+                  "endColumn": 53
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "fce5ee6738afff85c4c1b6234da18847"
+          }
+        },
+        {
+          "ruleId": "SG-CMP-001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Service db runs as a privileged container"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker-compose.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 17,
+                  "endLine": 4,
+                  "endColumn": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "7d54d01c7301517bcde76e53003de630"
+          }
+        },
+        {
+          "ruleId": "SG-CMP-003",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Service db publishes data-store port 5432 on all interfaces"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker-compose.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 9,
+                  "endLine": 6,
+                  "endColumn": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "384c9aa2d6cfd68e3ffcf62d49358236"
+          }
+        },
+        {
+          "ruleId": "SG-CMP-002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Service db mounts the Docker socket"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker-compose.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 9,
+                  "endLine": 8,
+                  "endColumn": 50
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "1c6c5b2b04b22915d29ef5b7c982437d"
+          }
+        },
+        {
+          "ruleId": "SG-NGX-001",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "http block never sets server_tokens off; nginx defaults to disclosing its version"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/nginx/nginx.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1,
+                  "endLine": 2,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "3b292aa8f0dbd8cdee930981a1743be1"
+          }
+        },
+        {
+          "ruleId": "SG-NGX-003",
+          "ruleIndex": 12,
+          "level": "warning",
+          "message": {
+            "text": "ssl_protocols enables deprecated TLSv1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/nginx/nginx.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 5,
+                  "endLine": 5,
+                  "endColumn": 32
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "a855fbcaaa3fdde61672f25a9eda4435"
+          }
+        },
+        {
+          "ruleId": "SG-NGX-002",
+          "ruleIndex": 11,
+          "level": "warning",
+          "message": {
+            "text": "autoindex is on, so directory contents are listed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/nginx/nginx.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 7,
+                  "endLine": 7,
+                  "endColumn": 19
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "c69adf88fc24e5b5262298b698d571fb"
+          }
+        },
+        {
+          "ruleId": "SG-SSH-001",
+          "ruleIndex": 18,
+          "level": "error",
+          "message": {
+            "text": "PermitRootLogin is set to yes"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/ssh/sshd_config",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "d6de18c62ccb0fd3d6f2b2f4f75ad258"
+          }
+        },
+        {
+          "ruleId": "SG-SSH-002",
+          "ruleIndex": 19,
+          "level": "warning",
+          "message": {
+            "text": "PasswordAuthentication is set to yes (conditional: Match User backup)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/ssh/sshd_config",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 5,
+                  "endLine": 4,
+                  "endColumn": 31
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "94979f5b6a8e47da153fccc70c1070b6"
+          }
+        }
+      ]
+    }
+  ]
+}
