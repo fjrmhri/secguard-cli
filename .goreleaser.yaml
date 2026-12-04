@@ -1,0 +1,55 @@
+version: 2
+
+project_name: secguard
+
+before:
+  hooks:
+    - go mod verify
+
+builds:
+  - id: secguard
+    main: ./cmd/secguard
+    binary: secguard
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/fjrmhri/secguard-cli/internal/version.Version={{.Version}}
+      - -X github.com/fjrmhri/secguard-cli/internal/version.Commit={{.Commit}}
+      - -X github.com/fjrmhri/secguard-cli/internal/version.Date={{.Date}}
+
+archives:
+  - id: secguard
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
