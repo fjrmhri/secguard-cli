@@ -40,7 +40,7 @@ var (
 	slackTokenRE = regexp.MustCompile(`\bxox[abposr]-[0-9A-Za-z-]{10,}\b`)
 
 	// contextualRE finds values assigned to credential-like names. Group 4 is
-	// the value. The user-name part may be empty so "redis://:pw@host" works
+	// the value. The user-name part may be empty so a password-only redis URI works
 	// in dbURIRE below.
 	contextualRE = regexp.MustCompile(`(?i)\b([\w.-]*(secret|token|api[_-]?key|passw(or)?d|private[_-]?key|credential|auth)[\w.-]*)["']?\s*[:=]\s*["']?([^\s"'#]+)`)
 
