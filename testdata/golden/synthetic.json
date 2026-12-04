@@ -1,0 +1,157 @@
+{
+  "schema_version": "1",
+  "tool_name": "secguard",
+  "tool_version": "0.1.0",
+  "target": "testdata/synthetic",
+  "started_at": "2026-01-02T03:04:05Z",
+  "summary": {
+    "files_scanned": 12,
+    "files_skipped": 3,
+    "findings_by_severity": {
+      "critical": 1,
+      "high": 2,
+      "low": 1,
+      "medium": 1
+    },
+    "duration_ms": 1500
+  },
+  "rules": [
+    {
+      "id": "SG-AAA-001",
+      "name": "CriticalRule",
+      "title": "Critical rule",
+      "description": "Critical description.",
+      "remediation": "Fix critical.",
+      "help_uri": "https://example.org/critical",
+      "severity": "critical",
+      "cwe": [
+        "CWE-798"
+      ],
+      "category": "secrets",
+      "precision": "very-high"
+    },
+    {
+      "id": "SG-AAA-002",
+      "name": "HighRule",
+      "title": "High rule",
+      "description": "High description.",
+      "remediation": "Fix high.",
+      "help_uri": "https://example.org/high",
+      "severity": "high",
+      "cwe": [
+        "CWE-250",
+        "CWE-668"
+      ],
+      "category": "dockerfile",
+      "precision": "high"
+    },
+    {
+      "id": "SG-AAA-003",
+      "name": "MediumRule",
+      "title": "Medium rule",
+      "description": "Medium description.",
+      "remediation": "Fix medium.",
+      "help_uri": "https://example.org/medium",
+      "severity": "medium",
+      "cwe": [
+        "CWE-327"
+      ],
+      "category": "nginx",
+      "precision": "medium"
+    },
+    {
+      "id": "SG-AAA-004",
+      "name": "LowRule",
+      "title": "Low rule",
+      "description": "Low description.",
+      "remediation": "Fix low.",
+      "help_uri": "https://example.org/low",
+      "severity": "low",
+      "cwe": [
+        "CWE-200"
+      ],
+      "category": "ssh",
+      "precision": "low"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "SG-AAA-001",
+      "severity": "critical",
+      "message": "Secret found: ключ",
+      "location": {
+        "path": "dir with space/a.env",
+        "start_line": 3,
+        "start_column": 9,
+        "end_line": 3,
+        "end_column": 49
+      },
+      "snippet": "ghp_****... (40 chars)",
+      "fingerprint": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "rule_id": "SG-AAA-002",
+      "severity": "high",
+      "message": "High finding",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 1,
+        "start_column": 1,
+        "end_line": 2,
+        "end_column": 10
+      },
+      "fingerprint": "ffeeddccbbaa99887766554433221100"
+    },
+    {
+      "rule_id": "SG-AAA-002",
+      "severity": "high",
+      "message": "Second high finding",
+      "location": {
+        "path": "Dockerfile",
+        "start_line": 7,
+        "start_column": 1,
+        "end_line": 7,
+        "end_column": 20
+      },
+      "fingerprint": "0123456789abcdef0123456789abcdef"
+    },
+    {
+      "rule_id": "SG-AAA-003",
+      "severity": "medium",
+      "message": "Medium finding",
+      "location": {
+        "path": "nginx/nginx.conf",
+        "start_line": 12,
+        "start_column": 5,
+        "end_line": 12,
+        "end_column": 30
+      },
+      "fingerprint": "abcdefabcdefabcdefabcdefabcdefab"
+    },
+    {
+      "rule_id": "SG-AAA-004",
+      "severity": "low",
+      "message": "Low finding",
+      "location": {
+        "path": "sshd_config",
+        "start_line": 1,
+        "start_column": 1,
+        "end_line": 1,
+        "end_column": 20
+      },
+      "fingerprint": "11111111222222223333333344444444"
+    }
+  ],
+  "diagnostics": [
+    {
+      "path": "broken/docker-compose.yml",
+      "level": "warning",
+      "message": "analysis failed: parse compose file: yaml: line 2"
+    },
+    {
+      "path": "",
+      "level": "error",
+      "message": "analyzer panic: boom"
+    }
+  ]
+}
