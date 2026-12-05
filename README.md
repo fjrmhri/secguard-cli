@@ -44,7 +44,13 @@ Or download an archive for your platform from the GitHub Releases page and verif
 sha256sum --check --ignore-missing checksums.txt
 ```
 
-A Homebrew tap will follow once a tap repository exists. There is deliberately no install script to pipe into a shell: that is the pattern rule SG-DCK-005 reports.
+On macOS, install through Homebrew (the tap publishes a cask, so Linux is not covered):
+
+```sh
+brew install fjrmhri/secguard/secguard
+```
+
+There is deliberately no install script to pipe into a shell: that is the pattern rule SG-DCK-005 reports.
 
 ## Usage
 
