@@ -1,0 +1,22 @@
+secguard 0.1.0: scanning testdata/synthetic
+
+dir with space/a.env
+  3:9      critical  SG-AAA-001  Secret found: ключ
+           > ghp_****... (40 chars)
+
+Dockerfile
+  1:1      high      SG-AAA-002  High finding
+  7:1      high      SG-AAA-002  Second high finding
+
+nginx/nginx.conf
+  12:5     medium    SG-AAA-003  Medium finding
+
+sshd_config
+  1:1      low       SG-AAA-004  Low finding
+
+Diagnostics (2):
+  warning: broken/docker-compose.yml: analysis failed: parse compose file: yaml: line 2
+  error: analyzer panic: boom
+
+Findings: 5 (critical 1, high 2, medium 1, low 1)
+Scanned 12 files, skipped 3, in 1500ms

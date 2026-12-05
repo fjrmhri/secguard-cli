@@ -1,0 +1,294 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "secguard",
+          "version": "0.1.0",
+          "semanticVersion": "0.1.0",
+          "informationUri": "https://github.com/fjrmhri/secguard-cli",
+          "rules": [
+            {
+              "id": "SG-AAA-001",
+              "name": "CriticalRule",
+              "shortDescription": {
+                "text": "Critical rule"
+              },
+              "fullDescription": {
+                "text": "Critical description."
+              },
+              "help": {
+                "text": "Fix critical.",
+                "markdown": "Fix critical."
+              },
+              "helpUri": "https://example.org/critical",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798"
+                ],
+                "precision": "very-high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SG-AAA-002",
+              "name": "HighRule",
+              "shortDescription": {
+                "text": "High rule"
+              },
+              "fullDescription": {
+                "text": "High description."
+              },
+              "help": {
+                "text": "Fix high.",
+                "markdown": "Fix high."
+              },
+              "helpUri": "https://example.org/high",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dockerfile",
+                  "CWE-250",
+                  "CWE-668"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SG-AAA-003",
+              "name": "MediumRule",
+              "shortDescription": {
+                "text": "Medium rule"
+              },
+              "fullDescription": {
+                "text": "Medium description."
+              },
+              "help": {
+                "text": "Fix medium.",
+                "markdown": "Fix medium."
+              },
+              "helpUri": "https://example.org/medium",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "nginx",
+                  "CWE-327"
+                ],
+                "precision": "medium",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SG-AAA-004",
+              "name": "LowRule",
+              "shortDescription": {
+                "text": "Low rule"
+              },
+              "fullDescription": {
+                "text": "Low description."
+              },
+              "help": {
+                "text": "Fix low.",
+                "markdown": "Fix low."
+              },
+              "helpUri": "https://example.org/low",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssh",
+                  "CWE-200"
+                ],
+                "precision": "low",
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "analysis failed: parse compose file: yaml: line 2"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "broken/docker-compose.yml",
+                      "uriBaseId": "%SRCROOT%"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": "error",
+              "message": {
+                "text": "analyzer panic: boom"
+              }
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "SG-AAA-001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Secret found: ключ"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dir%20with%20space/a.env",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 9,
+                  "endLine": 3,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "00112233445566778899aabbccddeeff"
+          }
+        },
+        {
+          "ruleId": "SG-AAA-002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "High finding"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 2,
+                  "endColumn": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "ffeeddccbbaa99887766554433221100"
+          }
+        },
+        {
+          "ruleId": "SG-AAA-002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Second high finding"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 1,
+                  "endLine": 7,
+                  "endColumn": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "ruleId": "SG-AAA-003",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Medium finding"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx/nginx.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 5,
+                  "endLine": 12,
+                  "endColumn": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "abcdefabcdefabcdefabcdefabcdefab"
+          }
+        },
+        {
+          "ruleId": "SG-AAA-004",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "Low finding"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sshd_config",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "secguardFindingHash/v1": "11111111222222223333333344444444"
+          }
+        }
+      ]
+    }
+  ]
+}
