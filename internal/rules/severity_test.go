@@ -170,7 +170,7 @@ func TestSeverityComparison(t *testing.T) {
 		})
 	}
 
-	if !(SeverityLow < SeverityMedium && SeverityMedium < SeverityHigh && SeverityHigh < SeverityCritical) {
+	if SeverityLow >= SeverityMedium || SeverityMedium >= SeverityHigh || SeverityHigh >= SeverityCritical {
 		t.Error("severity levels are not strictly ordered")
 	}
 }

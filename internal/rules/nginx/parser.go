@@ -56,18 +56,18 @@ func lex(src string) (tokens []token, problems []string) {
 			}
 			i++
 		}
-		switch {
-		case r == '\n' || r == ' ' || r == '\t' || r == '\r' || r == '\f' || r == '\v':
+		switch r {
+		case '\n', ' ', '\t', '\r', '\f', '\v':
 			advance()
-		case r == '#':
+		case '#':
 			for i < len(rs) && rs[i] != '\n' {
 				advance()
 			}
-		case r == '{' || r == '}' || r == ';':
+		case '{', '}', ';':
 			kind := map[rune]tokenKind{'{': tokOpen, '}': tokClose, ';': tokSemicolon}[r]
 			tokens = append(tokens, token{Kind: kind, Text: string(r), Line: line, Column: col, EndCol: col + 1})
 			advance()
-		case r == '"' || r == '\'':
+		case '"', '\'':
 			startLine, startCol := line, col
 			quote := r
 			advance()
