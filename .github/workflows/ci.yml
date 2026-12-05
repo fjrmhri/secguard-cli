@@ -27,7 +27,9 @@ jobs:
           go-version-file: go.mod
       - run: go mod verify
       - run: go vet ./...
+      # bash on every OS: PowerShell splits "-coverprofile=coverage.out" at the dot.
       - run: go test -race -coverprofile=coverage.out ./...
+        shell: bash
       - run: go build ./cmd/secguard
 
   lint:
