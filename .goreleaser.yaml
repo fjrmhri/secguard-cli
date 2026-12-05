@@ -42,6 +42,27 @@ checksum:
   name_template: checksums.txt
   algorithm: sha256
 
+homebrew_casks:
+  - name: secguard
+    ids: [secguard]
+    repository:
+      owner: fjrmhri
+      name: homebrew-secguard
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Casks
+    homepage: https://github.com/fjrmhri/secguard-cli
+    description: Offline security audit for secrets and risky container, SSH and nginx configuration
+    license: MIT
+    # Prereleases never update the tap.
+    skip_upload: auto
+    # The binaries are not signed or notarized, so clear the quarantine flag.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/secguard"]
+          end
+
 snapshot:
   version_template: "{{ incpatch .Version }}-snapshot"
 
